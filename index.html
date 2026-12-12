@@ -97,6 +97,31 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
       pointer-events: none;
     }
+
+    /* 画像に置き換えるYouTubeリンク */
+    .yt-img-link {
+      display: inline-block;
+      text-decoration: none;
+      line-height: 0;
+      margin-top: 2px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .yt-img-link:hover {
+      opacity: 0.88;
+    }
+
+    .yt-img-link:active {
+      transform: scale(0.97);
+    }
+
+    .yt-img-btn {
+      display: block;
+      max-width: 180px; /* ポップアップ幅に収まるサイズに調整 */
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+    }
     
   </style>
 </head>
@@ -111,7 +136,7 @@
     // =========================================================
 
     // デバッグ用バージョン表記（コード更新時に手動で書き換える）
-    const APP_VERSION = "v1.2.5";
+    const APP_VERSION = "v1.2.6";
     
     // Googleスプレッドシートを「ウェブに公開」して取得したCSV URL
     // 空文字 "" の場合は下の SAMPLE_SPOTS が表示されます
@@ -124,7 +149,7 @@
       height: 45,                // 地図上での表示高さ（px）
       defaultImage: "./icons/pin.png",
       defaultColor: "#546e7a",
-      defaultEmoji: "📍",
+      defaultEmoji: "他",
       categories: {
         "その他": { image: "./icons/pin_etc.png",  color: "#fb8c00", emoji: "他" },
         "歴史・寺社仏閣": { image: "./icons/pin_history.png",  color: "#5d4037", emoji: "史" },
@@ -135,6 +160,9 @@
       }
     };
 
+    // ポップアップ内のYouTubeリンクに使う画像パス（アップロードしたファイル名に合わせて変更）
+    const YT_BUTTON_IMAGE = "./icons/icon_youtube.png";
+    
     // =========================================================
     // 地図の初期化
     // =========================================================
@@ -294,14 +322,19 @@
         const safeYoutube = sanitizeUrl(spot.youtube);
 
         const categoryBadge = spot.category
-          ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(style.emoji)} ${escapeHtml(spot.category)}</div>`
+          ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(spot.category)}</div>`
           : "";
 
+        // YouTubeボタン
+        const youtubeLinkHtml = safeYoutube
+          ? `<a class="yt-img-link" href="${escapeHtml(safeYoutube)}" target="_blank" rel="noopener noreferrer"><img class="yt-img-btn" src="${escapeHtml(YT_BUTTON_IMAGE)}" alt="YouTubeで見る" /></a>`
+          : "";
+        
         const popupHtml = `
           ${categoryBadge}
           <div class="popup-title">${escapeHtml(spot.name)}</div>
           ${spot.memo ? `<div class="popup-memo">${escapeHtml(spot.memo)}</div>` : ""}
-          ${safeYoutube ? `<a class="yt-btn" href="${escapeHtml(safeYoutube)}" target="_blank" rel="noopener noreferrer">▶ YouTubeで見る</a>` : ""}
+          ${youtubeLinkHtml}
         `;
 
         const marker = L.marker([spot.lat, spot.lng], {
