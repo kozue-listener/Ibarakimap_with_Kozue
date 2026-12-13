@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -66,23 +65,38 @@
       word-break: break-word;
     }
 
-    .yt-btn {
-      display: inline-block;
-      background-color: #ff0000;
-      color: #ffffff !important;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 7px 12px;
-      border-radius: 6px;
-      text-align: center;
-      transition: opacity 0.15s ease;
+    /* SNSリンクボタン群 */
+    .sns-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
     }
 
-    .yt-btn:hover {
+    .sns-img-link {
+      display: inline-block;
+      text-decoration: none;
+      line-height: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .sns-img-link:hover {
       opacity: 0.88;
     }
-    
+
+    .sns-img-link:active {
+      transform: scale(0.96);
+    }
+
+    .sns-img-btn {
+      display: block;
+      max-width: 60px; /* 必要に応じてサイズ調整してください */
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+    }
+
     /* 右上ステータス表示 */
     .status-badge {
       position: fixed;
@@ -97,32 +111,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
       pointer-events: none;
     }
-
-    /* 画像に置き換えるYouTubeリンク */
-    .yt-img-link {
-      display: inline-block;
-      text-decoration: none;
-      line-height: 0;
-      margin-top: 2px;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-    }
-
-    .yt-img-link:hover {
-      opacity: 0.88;
-    }
-
-    .yt-img-link:active {
-      transform: scale(0.97);
-    }
-
-    .yt-img-btn {
-      display: block;
-      max-width: 60px; /* ポップアップ幅に収まるサイズに調整 */
-      width: auto;
-      height: auto;
-      border-radius: 6px;
-    }
-    
   </style>
 </head>
 <body>
@@ -136,14 +124,14 @@
     // =========================================================
 
     // デバッグ用バージョン表記（コード更新時に手動で書き換える）
-    const APP_VERSION = "v1.2.8";
-    
+    const APP_VERSION = "v1.3.0";
+
     // Googleスプレッドシートを「ウェブに公開」して取得したCSV URL
-    // 空文字 "" の場合は下の SAMPLE_SPOTS が表示されます
+    // A列:カテゴリー, B列:スポット名, C列:緯度, D列:経度,
+    // E列:TikTokリンク, F列:YouTubeリンク, G列:Instagramリンク, H列:説明文
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTav-CcCVMoWeSsMfn78pl5Q50fSGMs5FRfm3oihDC7X4jlPMPU5EI6r14ReIrmMU2dCecQtGHAFaj4/pub?output=csv";
 
     // 自作ピン画像の設定
-    // ※ GitHub にアップロードしたフォルダ名・ファイル名に合わせて書き換えてください
     const ICON_CONFIG = {
       width: 24,                 // 地図上での表示幅（px）
       height: 45,                // 地図上での表示高さ（px）
@@ -151,19 +139,23 @@
       defaultColor: "#546e7a",
       defaultEmoji: "他",
       categories: {
-        "その他": { image: "./icons/pin_etc.png",  color: "#fb8c00", emoji: "他" },
-        "歴史・寺社仏閣": { image: "./icons/pin_history.png",  color: "#5d4037", emoji: "史" },
-        "食事":   { image: "./icons/pin_eat.png", color: "#e53935", emoji: "食" },
-        "都市伝説":   { image: "./icons/pin_legend.png", color: "#1565c0", emoji: "伝" },
-        "観光":   { image: "./icons/pin_sight.png", color: "#6a1b9a", emoji: "観" },
-        "お店":   { image: "./icons/pin_store.png", color: "#2e7d32", emoji: "店" },
-        "心霊スポット":   { image: "./icons/pin_horror.png", color: "#101010", emoji: "心" }
+        "その他":         { image: "./icons/pin_etc.png",     color: "#fb8c00", emoji: "他" },
+        "歴史・寺社仏閣": { image: "./icons/pin_history.png", color: "#5d4037", emoji: "史" },
+        "食事":           { image: "./icons/pin_eat.png",     color: "#e53935", emoji: "食" },
+        "都市伝説":       { image: "./icons/pin_legend.png",  color: "#1565c0", emoji: "伝" },
+        "観光":           { image: "./icons/pin_sight.png",   color: "#6a1b9a", emoji: "観" },
+        "お店":           { image: "./icons/pin_store.png",   color: "#2e7d32", emoji: "店" },
+        "心霊スポット":   { image: "./icons/pin_horror.png",  color: "#101010", emoji: "心" }
       }
     };
 
-    // ポップアップ内のYouTubeリンクに使う画像パス（アップロードしたファイル名に合わせて変更）
-    const YT_BUTTON_IMAGE = "./icons/icon_youtube.png";
-    
+    // ポップアップ内のSNSリンク画像パス
+    const SNS_BUTTON_IMAGES = {
+      tiktok: "./icons/icon_tiktok.png",
+      youtube: "./icons/icon_youtube.png",
+      instagram: "./icons/icon_instagram.png"
+    };
+
     // =========================================================
     // 地図の初期化
     // =========================================================
@@ -261,32 +253,43 @@
 
       if (rows.length === 0) return [];
 
-      // 1行目がヘッダー（例：名前 / Name / 緯度 / Lat）ならスキップ
-      const firstCell = (rows[0][0] || "").trim().toLowerCase();
-      const secondNum = Number((rows[0][1] || "").trim());
-      const startIndex = Number.isNaN(secondNum) && (firstCell === "name" || firstCell === "名前" || firstCell === "スポット名" || rows.length > 1)
+      // 1行目がヘッダー行ならスキップ（B列・C列が数値でない場合）
+      const firstRowLat = parseFloat((rows[0][2] || "").trim());
+      const firstRowLng = parseFloat((rows[0][3] || "").trim());
+      const startIndex = (Number.isNaN(firstRowLat) || Number.isNaN(firstRowLng)) && rows.length > 1
         ? 1
         : 0;
 
       const spots = [];
       for (let i = startIndex; i < rows.length; i++) {
         const cols = rows[i];
-        const name = (cols[0] || "").trim();
-        const lat = parseFloat((cols[1] || "").trim());
-        const lng = parseFloat((cols[2] || "").trim());
-        const youtube = (cols[3] || "").trim();
-        const memo = (cols[4] || "").trim();
-        const category = (cols[5] || "").trim();
+        const category = (cols[0] || "").trim();
+        const name = (cols[1] || "").trim();
+        const lat = parseFloat((cols[2] || "").trim());
+        const lng = parseFloat((cols[3] || "").trim());
+        const tiktok = (cols[4] || "").trim();
+        const youtube = (cols[5] || "").trim();
+        const instagram = (cols[6] || "").trim();
+        const memo = (cols[7] || "").trim();
 
         if (!name || Number.isNaN(lat) || Number.isNaN(lng)) continue;
 
-        spots.push({ name, lat, lng, youtube, memo, category });
+        spots.push({
+          category,
+          name,
+          lat,
+          lng,
+          tiktok,
+          youtube,
+          instagram,
+          memo
+        });
       }
       return spots;
     }
 
     // =========================================================
-    // HTMLエスケープとYouTube URL検証
+    // HTMLエスケープとURL検証
     // =========================================================
     function escapeHtml(str) {
       return String(str || "")
@@ -311,6 +314,16 @@
       return "";
     }
 
+    function createSnsButtonHtml(url, imagePath, altText) {
+      const safeUrl = sanitizeUrl(url);
+      if (!safeUrl) return "";
+      return `
+        <a class="sns-img-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">
+          <img class="sns-img-btn" src="${escapeHtml(imagePath)}" alt="${escapeHtml(altText)}" />
+        </a>
+      `;
+    }
+
     // =========================================================
     // ピンの描画
     // =========================================================
@@ -320,22 +333,27 @@
 
       spots.forEach((spot) => {
         const style = getCategoryStyle(spot.category);
-        const safeYoutube = sanitizeUrl(spot.youtube);
 
         const categoryBadge = spot.category
           ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(spot.category)}</div>`
           : "";
 
-        // YouTubeボタン
-        const youtubeLinkHtml = safeYoutube
-          ? `<a class="yt-img-link" href="${escapeHtml(safeYoutube)}" target="_blank" rel="noopener noreferrer"><img class="yt-img-btn" src="${escapeHtml(YT_BUTTON_IMAGE)}" alt="YouTubeで見る" /></a>`
+        // TikTok → YouTube → Instagram の順で表示
+        const snsButtonsHtml = [
+          createSnsButtonHtml(spot.tiktok, SNS_BUTTON_IMAGES.tiktok, "TikTokで見る"),
+          createSnsButtonHtml(spot.youtube, SNS_BUTTON_IMAGES.youtube, "YouTubeで見る"),
+          createSnsButtonHtml(spot.instagram, SNS_BUTTON_IMAGES.instagram, "Instagramで見る")
+        ].filter(Boolean).join("");
+
+        const snsSectionHtml = snsButtonsHtml
+          ? `<div class="sns-links">${snsButtonsHtml}</div>`
           : "";
-        
+
         const popupHtml = `
           ${categoryBadge}
           <div class="popup-title">${escapeHtml(spot.name)}</div>
           ${spot.memo ? `<div class="popup-memo">${escapeHtml(spot.memo)}</div>` : ""}
-          ${youtubeLinkHtml}
+          ${snsSectionHtml}
         `;
 
         const marker = L.marker([spot.lat, spot.lng], {
@@ -362,7 +380,6 @@
     // =========================================================
     async function init() {
       if (!SHEET_CSV_URL) {
-        renderSpots(SAMPLE_SPOTS);
         statusEl.textContent = `バージョン: ${APP_VERSION}`;
         return;
       }
@@ -377,8 +394,7 @@
         renderSpots(spots);
       } catch (err) {
         console.error("CSV読み込みエラー:", err);
-        renderSpots(SAMPLE_SPOTS);
-        statusEl.textContent = "読み込み失敗（サンプル表示中）";
+        statusEl.textContent = `読み込み失敗 (${APP_VERSION})`;
       }
     }
 
