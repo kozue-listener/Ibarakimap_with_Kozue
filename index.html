@@ -65,7 +65,7 @@
       word-break: break-word;
     }
 
-    /* SNSリンクボタン群 */
+    /* SNS・マップリンクボタン群 */
     .sns-links {
       display: flex;
       align-items: center;
@@ -124,11 +124,12 @@
     // =========================================================
 
     // デバッグ用バージョン表記（コード更新時に手動で書き換える）
-    const APP_VERSION = "v1.3.4";
+    const APP_VERSION = "v1.4.0";
 
     // Googleスプレッドシートを「ウェブに公開」して取得したCSV URL
     // A列:カテゴリー, B列:スポット名, C列:緯度, D列:経度,
-    // E列:TikTokリンク, F列:YouTubeリンク, G列:Instagramリンク, H列:説明文
+    // E列:TikTokリンク, F列:YouTubeリンク, G列:Instagramリンク,
+    // H列:Googleマップリンク, I列:説明文
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTav-CcCVMoWeSsMfn78pl5Q50fSGMs5FRfm3oihDC7X4jlPMPU5EI6r14ReIrmMU2dCecQtGHAFaj4/pub?output=csv";
 
     // 自作ピン画像の設定
@@ -145,15 +146,16 @@
         "都市伝説":       { image: "./icons/pin_legend.png",  color: "#1565c0", emoji: "伝" },
         "観光":           { image: "./icons/pin_sight.png",   color: "#6a1b9a", emoji: "観" },
         "お店":           { image: "./icons/pin_store.png",   color: "#2e7d32", emoji: "店" },
-        "廃墟":           { image: "./icons/pin_ruin.png",  color: "#101010", emoji: "廃" }
+        "廃墟":           { image: "./icons/pin_ruin.png",    color: "#101010", emoji: "廃" }
       }
     };
 
-    // ポップアップ内のSNSリンク画像パス
+    // ポップアップ内のリンク画像パス
     const SNS_BUTTON_IMAGES = {
       tiktok: "./icons/icon_tiktok.png",
       youtube: "./icons/icon_youtube.png",
-      instagram: "./icons/icon_instagram.png"
+      instagram: "./icons/icon_instagram.png",
+      map: "./icons/icon_map.png"
     };
 
     // =========================================================
@@ -253,7 +255,7 @@
 
       if (rows.length === 0) return [];
 
-      // 1行目がヘッダー行ならスキップ（B列・C列が数値でない場合）
+      // 1行目がヘッダー行ならスキップ（C列・D列が数値でない場合）
       const firstRowLat = parseFloat((rows[0][2] || "").trim());
       const firstRowLng = parseFloat((rows[0][3] || "").trim());
       const startIndex = (Number.isNaN(firstRowLat) || Number.isNaN(firstRowLng)) && rows.length > 1
@@ -270,7 +272,8 @@
         const tiktok = (cols[4] || "").trim();
         const youtube = (cols[5] || "").trim();
         const instagram = (cols[6] || "").trim();
-        const memo = (cols[7] || "").trim();
+        const mapUrl = (cols[7] || "").trim();
+        const memo = (cols[8] || "").trim();
 
         if (!name || Number.isNaN(lat) || Number.isNaN(lng)) continue;
 
@@ -282,6 +285,7 @@
           tiktok,
           youtube,
           instagram,
+          mapUrl,
           memo
         });
       }
@@ -338,11 +342,12 @@
           ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(spot.category)}</div>`
           : "";
 
-        // TikTok → YouTube → Instagram の順で表示
+        // TikTok → YouTube → Instagram → Googleマップ の順で表示
         const snsButtonsHtml = [
           createSnsButtonHtml(spot.tiktok, SNS_BUTTON_IMAGES.tiktok, "TikTokで見る"),
           createSnsButtonHtml(spot.youtube, SNS_BUTTON_IMAGES.youtube, "YouTubeで見る"),
-          createSnsButtonHtml(spot.instagram, SNS_BUTTON_IMAGES.instagram, "Instagramで見る")
+          createSnsButtonHtml(spot.instagram, SNS_BUTTON_IMAGES.instagram, "Instagramで見る"),
+          createSnsButtonHtml(spot.mapUrl, SNS_BUTTON_IMAGES.map, "Googleマップで見る")
         ].filter(Boolean).join("");
 
         const snsSectionHtml = snsButtonsHtml
