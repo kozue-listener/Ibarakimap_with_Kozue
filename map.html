@@ -35,8 +35,31 @@
     .leaflet-popup-content {
       margin: 12px 14px;
       line-height: 1.5;
-      min-width: 190px;
-      max-width: 260px;
+      min-width: 210px;
+      max-width: 280px;
+    }
+
+    .popup-group-summary {
+      font-size: 11px;
+      font-weight: bold;
+      color: #4b5563;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .popup-entries {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .popup-entry + .popup-entry {
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
     }
 
     .popup-category {
@@ -124,7 +147,10 @@
     // =========================================================
 
     // デバッグ用バージョン表記（コード更新時に手動で書き換える）
-    const APP_VERSION = "v1.4.1";
+    const APP_VERSION = "v1.5.0";
+
+    // 同一地点とみなす緯度・経度の丸め桁数（6桁≒10cm, 5桁≒1m）
+    const COORD_PRECISION = 6;
 
     // Googleスプレッドシートを「ウェブに公開」して取得したCSV URL
     // A列:カテゴリー, B列:スポット名, C列:緯度, D列:経度,
@@ -293,6 +319,27 @@
     }
 
     // =========================================================
+    // 緯度・経度のみでグルーピング
+    // =========================================================
+    function groupSpotsByCoords(spots) {
+      const groupedMap = new Map();
+
+      spots.forEach((spot) => {
+        const coordKey = `${spot.lat.toFixed(COORD_PRECISION)},${spot.lng.toFixed(COORD_PRECISION)}`;
+        if (!groupedMap.has(coordKey)) {
+          groupedMap.set(coordKey, {
+            lat: spot.lat,
+            lng: spot.lng,
+            items: []
+          });
+        }
+        groupedMap.get(coordKey).items.push(spot);
+      });
+
+      return Array.from(groupedMap.values());
+    }
+
+    // =========================================================
     // HTMLエスケープとURL検証
     // =========================================================
     function escapeHtml(str) {
@@ -328,45 +375,65 @@
       `;
     }
 
+    function buildEntryHtml(spot) {
+      const style = getCategoryStyle(spot.category);
+
+      const categoryBadge = spot.category
+        ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(spot.category)}</div>`
+        : "";
+
+      // TikTok → YouTube → Instagram → Googleマップ の順で表示
+      const snsButtonsHtml = [
+        createSnsButtonHtml(spot.tiktok, SNS_BUTTON_IMAGES.tiktok, "TikTokで見る"),
+        createSnsButtonHtml(spot.youtube, SNS_BUTTON_IMAGES.youtube, "YouTubeで見る"),
+        createSnsButtonHtml(spot.instagram, SNS_BUTTON_IMAGES.instagram, "Instagramで見る"),
+        createSnsButtonHtml(spot.mapUrl, SNS_BUTTON_IMAGES.map, "Googleマップで見る")
+      ].filter(Boolean).join("");
+
+      const snsSectionHtml = snsButtonsHtml
+        ? `<div class="sns-links">${snsButtonsHtml}</div>`
+        : "";
+
+      return `
+        <div class="popup-entry">
+          ${categoryBadge}
+          <div class="popup-title">${escapeHtml(spot.name)}</div>
+          ${spot.memo ? `<div class="popup-memo">${escapeHtml(spot.memo)}</div>` : ""}
+          ${snsSectionHtml}
+        </div>
+      `;
+    }
+
     // =========================================================
     // ピンの描画
     // =========================================================
     function renderSpots(spots) {
       markerLayer.clearLayers();
+      const groups = groupSpotsByCoords(spots);
       const bounds = [];
 
-      spots.forEach((spot) => {
-        const style = getCategoryStyle(spot.category);
+      groups.forEach((group) => {
+        const primarySpot = group.items[0];
+        const count = group.items.length;
 
-        const categoryBadge = spot.category
-          ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(spot.category)}</div>`
+        const summaryHtml = count > 1
+          ? `<div class="popup-group-summary">この場所に ${count} 件の登録</div>`
           : "";
 
-        // TikTok → YouTube → Instagram → Googleマップ の順で表示
-        const snsButtonsHtml = [
-          createSnsButtonHtml(spot.tiktok, SNS_BUTTON_IMAGES.tiktok, "TikTokで見る"),
-          createSnsButtonHtml(spot.youtube, SNS_BUTTON_IMAGES.youtube, "YouTubeで見る"),
-          createSnsButtonHtml(spot.instagram, SNS_BUTTON_IMAGES.instagram, "Instagramで見る"),
-          createSnsButtonHtml(spot.mapUrl, SNS_BUTTON_IMAGES.map, "Googleマップで見る")
-        ].filter(Boolean).join("");
-
-        const snsSectionHtml = snsButtonsHtml
-          ? `<div class="sns-links">${snsButtonsHtml}</div>`
-          : "";
-
+        const entriesHtml = group.items.map(buildEntryHtml).join("");
         const popupHtml = `
-          ${categoryBadge}
-          <div class="popup-title">${escapeHtml(spot.name)}</div>
-          ${spot.memo ? `<div class="popup-memo">${escapeHtml(spot.memo)}</div>` : ""}
-          ${snsSectionHtml}
+          ${summaryHtml}
+          <div class="popup-entries">${entriesHtml}</div>
         `;
 
-        const marker = L.marker([spot.lat, spot.lng], {
-          icon: createSpotIcon(spot.category)
-        }).bindPopup(popupHtml);
+        const marker = L.marker([group.lat, group.lng], {
+          icon: createSpotIcon(primarySpot.category)
+        }).bindPopup(popupHtml, {
+          maxWidth: 300
+        });
 
         marker.addTo(markerLayer);
-        bounds.push([spot.lat, spot.lng]);
+        bounds.push([group.lat, group.lng]);
       });
 
       if (bounds.length > 0) {
