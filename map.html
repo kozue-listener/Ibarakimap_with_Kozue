@@ -35,31 +35,14 @@
     .leaflet-popup-content {
       margin: 12px 14px;
       line-height: 1.5;
-      min-width: 210px;
-      max-width: 280px;
+      min-width: 200px;
+      max-width: 270px;
     }
 
-    .popup-group-summary {
-      font-size: 11px;
-      font-weight: bold;
-      color: #4b5563;
+    .popup-header {
+      padding-bottom: 8px;
       margin-bottom: 8px;
-      padding-bottom: 4px;
       border-bottom: 1px solid #e5e7eb;
-    }
-
-    .popup-entries {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 300px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .popup-entry + .popup-entry {
-      padding-top: 12px;
-      border-top: 1px dashed #cbd5e1;
     }
 
     .popup-category {
@@ -76,14 +59,27 @@
       font-size: 15px;
       font-weight: bold;
       color: #1f2937;
-      margin-bottom: 6px;
       word-break: break-word;
+    }
+
+    .popup-entries {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .popup-entry + .popup-entry {
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
     }
 
     .popup-memo {
       font-size: 12px;
       color: #4b5563;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -94,7 +90,6 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 4px;
     }
 
     .sns-img-link {
@@ -147,7 +142,7 @@
     // =========================================================
 
     // デバッグ用バージョン表記（コード更新時に手動で書き換える）
-    const APP_VERSION = "v1.5.0";
+    const APP_VERSION = "v1.5.1";
 
     // 同一地点とみなす緯度・経度の丸め桁数（6桁≒10cm, 5桁≒1m）
     const COORD_PRECISION = 6;
@@ -376,12 +371,6 @@
     }
 
     function buildEntryHtml(spot) {
-      const style = getCategoryStyle(spot.category);
-
-      const categoryBadge = spot.category
-        ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(spot.category)}</div>`
-        : "";
-
       // TikTok → YouTube → Instagram → Googleマップ の順で表示
       const snsButtonsHtml = [
         createSnsButtonHtml(spot.tiktok, SNS_BUTTON_IMAGES.tiktok, "TikTokで見る"),
@@ -396,8 +385,6 @@
 
       return `
         <div class="popup-entry">
-          ${categoryBadge}
-          <div class="popup-title">${escapeHtml(spot.name)}</div>
           ${spot.memo ? `<div class="popup-memo">${escapeHtml(spot.memo)}</div>` : ""}
           ${snsSectionHtml}
         </div>
@@ -413,23 +400,30 @@
       const bounds = [];
 
       groups.forEach((group) => {
-        const primarySpot = group.items[0];
-        const count = group.items.length;
+        const firstSpot = group.items[0];
+        const style = getCategoryStyle(firstSpot.category);
 
-        const summaryHtml = count > 1
-          ? `<div class="popup-group-summary">この場所に ${count} 件の登録</div>`
+        const categoryBadge = firstSpot.category
+          ? `<div class="popup-category" style="background-color: ${escapeHtml(style.color)};">${escapeHtml(firstSpot.category)}</div>`
           : "";
+
+        const headerHtml = `
+          <div class="popup-header">
+            ${categoryBadge}
+            <div class="popup-title">${escapeHtml(firstSpot.name)}</div>
+          </div>
+        `;
 
         const entriesHtml = group.items.map(buildEntryHtml).join("");
         const popupHtml = `
-          ${summaryHtml}
+          ${headerHtml}
           <div class="popup-entries">${entriesHtml}</div>
         `;
 
         const marker = L.marker([group.lat, group.lng], {
-          icon: createSpotIcon(primarySpot.category)
+          icon: createSpotIcon(firstSpot.category)
         }).bindPopup(popupHtml, {
-          maxWidth: 300
+          maxWidth: 290
         });
 
         marker.addTo(markerLayer);
