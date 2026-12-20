@@ -23,20 +23,12 @@ export function renderSnsStrip(targetId) {
   `).join("");
 }
 
-export function renderBottomNav(activeKey) {
-  const nav = document.getElementById("bottom-nav");
-  if (!nav) return;
-  const tabs = [
-    { key: "home", label: "ホーム", href: "./index.html", icon: "♥" },
-    { key: "map", label: "マップ", href: "./map.html", icon: "📍" },
-    { key: "legends", label: "都市伝説", href: "./urban-legends.html", icon: "👁" },
-    { key: "dance", label: "踊ってみた", href: "./dance.html", icon: "♪" },
-    { key: "events", label: "レビュー", href: "./events.html", icon: "★" }
-  ];
-  nav.innerHTML = tabs.map((t) => `
-    <a class="${t.key === activeKey ? "is-active" : ""}" href="${t.href}">
-      <span aria-hidden="true">${t.icon}</span>
-      <span>${t.label}</span>
-    </a>
-  `).join("");
+
+export function renderFooter() {
+  const footer = document.getElementById("site-footer");
+  if (!footer) return;
+  footer.innerHTML = `
+    <p>本サイトは「梢＠こずえって読みます」さんの非公式ファンサイトです。</p>
+    <p>掲載内容の転載・修正依頼等は各SNSのDMまでお知らせください。</p>
+  `;
 }
