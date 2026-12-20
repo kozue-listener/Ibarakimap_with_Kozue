@@ -38,6 +38,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+
+  font-black text-sm sm:text-lg;
+  tracking-tight truncate group-hover:opacity-90;
+  transition;
+  
 }
 
 .site-header img { height: 36px; width: auto; display: block; }
