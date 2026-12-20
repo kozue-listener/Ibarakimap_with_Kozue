@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>都市伝説まとめ | 梢＠こずえって読みます</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a href="./index.html"><img src="./assets/logo-kozue.svg" alt="梢＠こずえって読みます" /></a>
+  </header>
+  <main class="container">
+    <h1 class="section-title">都市伝説まとめ</h1>
+    <div id="filters" class="filter-bar"></div>
+    <div id="list" class="grid-cards"></div>
+  </main>
+  <nav id="bottom-nav" class="bottom-nav"></nav>
+  <script type="module">
+    import { renderBottomNav } from "./assets/main.js";
+    renderBottomNav("legends");
+
+    const entries = [
+      { tag: "考察", title: "サンプル：深夜の踏切と噂", body: "配信で語られた小ネタや元ネタのメモをここに記載します。" },
+      { tag: "現地", title: "サンプル：旧トンネルの怪談", body: "スポットマップと紐づけて確認できる解説欄です。" }
+    ];
+    const tags = ["すべて", ...new Set(entries.map((e) => e.tag))];
+    let current = "すべて";
+
+    const draw = () => {
+      document.getElementById("filters").innerHTML = tags.map((t) =>
+        `<button class="filter-btn ${t === current ? "is-active" : ""}" data-tag="${t}">${t}</button>`
+      ).join("");
+      const shown = current === "すべて" ? entries : entries.filter((e) => e.tag === current);
+      document.getElementById("list").innerHTML = shown.map((e) => `
+        <article class="card card-accent">
+          <span class="badge">${e.tag}</span>
+          <h3>${e.title}</h3>
+          <p>${e.body}</p>
+        </article>
+      `).join("");
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.onclick = () => { current = btn.dataset.tag; draw(); };
+      });
+    };
+    draw();
+  </script>
+</body>
+</html>
