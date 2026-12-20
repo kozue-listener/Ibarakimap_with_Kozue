@@ -3,47 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>都市伝説まとめ | 梢＠こずえって読みます</title>
+  <title>梢＠こずえって読みます ファンサイト</title>
   <link rel="stylesheet" href="./assets/style.css" />
 </head>
 <body>
   <header class="site-header">
     <a href="./index.html"><img src="./assets/logo-kozue.svg" alt="梢＠こずえって読みます" /></a>
   </header>
+
   <main class="container">
-    <h1 class="section-title">都市伝説まとめ</h1>
-    <div id="filters" class="filter-bar"></div>
-    <div id="list" class="grid-cards"></div>
+    <section class="hero">
+      <img src="./assets/hero-banner.svg" alt="梢＠こずえって読みます ファンサイト" />
+    </section>
+
+    <section id="sns-strip" class="sns-strip" aria-label="SNSリンク"></section>
+
+    <h2 class="section-title">コンテンツ</h2>
+    <div class="grid-cards">
+      <a class="card card-accent" href="./map.html">
+        <span class="badge">LIVE CSV</span>
+        <h3>紹介スポットマップ</h3>
+        <p>同一座標の投稿を1ピンにまとめた地図。ポップアップから各SNSへアクセスできます。</p>
+      </a>
+      <a class="card card-accent" href="./urban-legends.html">
+        <span class="badge">ARCHIVE</span>
+        <h3>都市伝説まとめ</h3>
+        <p>動画や配信で取り上げられた都市伝説を地域・タグ別に整理。</p>
+      </a>
+      <a class="card card-accent" href="./dance.html">
+        <span class="badge">MOVIE</span>
+        <h3>踊ってみた・動画まとめ</h3>
+        <p>踊ってみたやショート動画、企画アーカイブを一覧化。</p>
+      </a>
+      <a class="card card-accent" href="./events.html">
+        <span class="badge">REPORT</span>
+        <h3>イベントレビュー</h3>
+        <p>参加レポ、セトリ・見どころ、現地メモを記録。</p>
+      </a>
+    </div>
   </main>
-  <nav id="bottom-nav" class="bottom-nav"></nav>
+
+  <nav id="bottom-nav" class="bottom-nav" aria-label="メインナビゲーション"></nav>
+
   <script type="module">
-    import { renderBottomNav } from "./assets/main.js";
-    renderBottomNav("legends");
-
-    const entries = [
-      { tag: "考察", title: "サンプル：深夜の踏切と噂", body: "配信で語られた小ネタや元ネタのメモをここに記載します。" },
-      { tag: "現地", title: "サンプル：旧トンネルの怪談", body: "スポットマップと紐づけて確認できる解説欄です。" }
-    ];
-    const tags = ["すべて", ...new Set(entries.map((e) => e.tag))];
-    let current = "すべて";
-
-    const draw = () => {
-      document.getElementById("filters").innerHTML = tags.map((t) =>
-        `<button class="filter-btn ${t === current ? "is-active" : ""}" data-tag="${t}">${t}</button>`
-      ).join("");
-      const shown = current === "すべて" ? entries : entries.filter((e) => e.tag === current);
-      document.getElementById("list").innerHTML = shown.map((e) => `
-        <article class="card card-accent">
-          <span class="badge">${e.tag}</span>
-          <h3>${e.title}</h3>
-          <p>${e.body}</p>
-        </article>
-      `).join("");
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.onclick = () => { current = btn.dataset.tag; draw(); };
-      });
-    };
-    draw();
+    import { renderSnsStrip, renderBottomNav } from "./assets/main.js";
+    renderSnsStrip("sns-strip");
+    renderBottomNav("home");
   </script>
 </body>
 </html>
