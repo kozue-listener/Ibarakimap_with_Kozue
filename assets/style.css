@@ -58,6 +58,7 @@ body {
   border-radius: 0.25rem;     /* rounded (4px) */
   letter-spacing: 0.05em;     /* tracking-wider */
   flex-shrink: 0;             /* shrink-0 */
+  text-align:center;
 }
 
 /* ヘッダー内のレイアウト枠 (max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2) */
