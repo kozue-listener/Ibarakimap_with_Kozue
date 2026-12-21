@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="./assets/style.css" />
 </head>
 <body>
+<!--
 <header class="site-header">
     <a class="brand-link" href="./index.html">
       <span class="brand-mark" aria-hidden="true">梢</span>
@@ -16,45 +17,139 @@
       </span>
     </a>
   </header>
+-->
+
+
+
+<header class="site-header">
+  <div class="header-inner">
+    <span class="badge-header">
+      FAN SITE
+    </span>
+    <span class="brand-title">
+      梢@こずえって読みます　非公式ファンサイト
+    </span>
+
+
+    <!-- 切り替えナビゲーション -->
+<!--
+    <nav class="main-nav" aria-label="メインナビゲーション">
+      <button type="button" onclick="switchPage('home')" id="nav-home" class="nav-btn is-active">
+        ホーム
+      </button>
+      <button type="button" onclick="switchPage('sns')" id="nav-videos" class="nav-btn">
+        SNS
+      </button>
+      <button type="button" onclick="switchPage('map')" id="nav-map" class="nav-btn">
+        各種コンテンツ
+      </button>
+    </nav>
+-->
+  </div>
+</header>
+
+
+
 
   <main class="container">
-    <section class="hero">
-      <img src="./assets/hero-banner.svg" alt="梢＠こずえって読みます ファンサイト" />
-    </section>
+
+<div class="hero-card">
+    <div class="hero-meta">
+      <span class="hero-badge">UNOFFICIAL ARCHIVE</span>
+      <span class="hero-subtitle">皆さん、こんばんよう！</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-lead">茨城県を盛り上げたい！</span><br class="sp-only" />
+      梢@こずえって読みますさんを応援するサイト
+    </h1>
+    <p class="hero-description">
+      　茨城の魅力を発信するため、県内の様々なディープスポット・都市伝説・商品レビューの動画を毎日投稿している梢＠こずえって読みますさんを当サイトでは応援しています。<br>
+      　公式SNSへのアクセスや、紹介スポットの聖地巡礼マップ・レビュー動画まとめにご活用ください。
+    </p>
+  </div>
+
 
     <section id="sns-strip" class="sns-strip" aria-label="SNSリンク"></section>
 
+    <h2 class="section-title">SNS</h2>
+    <div class="grid-sns-cards">
+      <a class="sns-card" href="https://www.tiktok.com/@koz_koz_0101" target="_blank" rel="noopener noreferrer">
+        <div class="sns-card-top">
+        <span class="sns-card-arrow" aria-hidden="true">↗</span>
+        </div>
+        <h3 class="sns-card-title">TikTok</h3>
+        <p class="compact-p">で@koz_koz_0101を開く</p>
+      </a>
+      <a class="sns-card" href="https://www.youtube.com/@%E6%A2%A2%E3%81%93%E3%81%9A%E3%81%88%E3%81%A3%E3%81%A6%E8%AA%AD%E3%81%BF%E3%81%BE%E3%81%99" target="_blank" rel="noopener noreferrer">
+        <div class="sns-card-top">
+        <span class="sns-card-arrow" aria-hidden="true">↗</span>
+        </div>
+        <h3 class="sns-card-title">YouTube</h3>
+        <p class="compact-p">で梢＠こずえって読みますのチャンネルを開く</p>
+      </a>
+      <a class="sns-card" href="https://www.instagram.com/kozu_cha/" target="_blank" rel="noopener noreferrer">
+        <div class="sns-card-top">
+        <span class="sns-card-arrow" aria-hidden="true">↗</span>
+        </div>
+        <h3 class="sns-card-title">Instagram</h3>
+        <p class="compact-p">で@kozu_chanを開く</p>
+      </a>
+      <a class="sns-card" href="https://x.com/koz_koz_0101" target="_blank" rel="noopener noreferrer">
+        <div class="sns-card-top">
+        <span class="sns-card-arrow" aria-hidden="true">↗</span>
+        </div>
+        <h3 class="sns-card-title">Ｘ</h3>
+        <p class="compact-p">で@koz_koz_0101を開く</p>
+      </a>
+    </div>
+
     <h2 class="section-title">コンテンツ</h2>
     <div class="grid-cards">
-      <a class="card card-accent" href="./map.html">
-        <span class="badge">LIVE CSV</span>
-        <h3>紹介スポットマップ</h3>
-        <p>同一座標の投稿を1ピンにまとめた地図。ポップアップから各SNSへアクセスできます。</p>
+      <a class="card" id="seichijunrei" href="https://kozue-listener.github.io/Ibarakimap_with_Kozue/map.html" target="_blank" rel="noopener noreferrer">
+        <span class="badge">聖地巡礼</span>
+        <h3 class="card-title">紹介スポットマップ</h3>
+        <p>ちょっと寄り道や聖地巡礼のお供に！紹介されたスポットをマップ上で分かりやすく！投稿された動画とGoogleマップも開けます。</p>
       </a>
-      <a class="card card-accent" href="./urban-legends.html">
-        <span class="badge">ARCHIVE</span>
-        <h3>都市伝説まとめ</h3>
-        <p>動画や配信で取り上げられた都市伝説を地域・タグ別に整理。</p>
+      <a class="card is-coming-soon" >
+        <span class="badge">茨城の裏話</span>
+        <h3 class="card-title">都市伝説・雑学動画</h3>
+        <p>茨城にまつわる裏話を紹介！各地の都市伝説や雑学を地域ごとにまとめました。</p>
+<span class="coming-soon-stamp" aria-hidden="true">COMING SOON</span>
       </a>
-      <a class="card card-accent" href="./dance.html">
-        <span class="badge">MOVIE</span>
-        <h3>踊ってみた・動画まとめ</h3>
-        <p>踊ってみたやショート動画、企画アーカイブを一覧化。</p>
+
+      <a class="card is-coming-soon" >
+        <span class="badge">おすすめ商品</span>
+        <h3 class="card-title">商品レビュー</h3>
+        <p>茨城で買うならこれ！ご当地コンビニや道の駅の商品レビューをまとめたページです。</p>
+<span class="coming-soon-stamp" aria-hidden="true">COMING SOON</span>
       </a>
-      <a class="card card-accent" href="./events.html">
-        <span class="badge">REPORT</span>
-        <h3>イベントレビュー</h3>
-        <p>参加レポ、セトリ・見どころ、現地メモを記録。</p>
+
+      <a class="card is-coming-soon" >
+        <span class="badge">お祭り</span>
+        <h3 class="card-title">イベントレビュー</h3>
+        <p>来年は行きたい！茨城の様々なイベントに潜入した動画。スケジュールを立てる際の参考に。</p>
+<span class="coming-soon-stamp" aria-hidden="true">COMING SOON</span>
+      </a>
+
+      <a class="card is-coming-soon" >
+        <span class="badge">その他</span>
+        <h3 class="card-title">踊ってみた・クイズ</h3>
+        <p>茨城のあちこちに出没中！県内各地で踊ってみたりクイズに挑戦する動画。</p>
+<span class="coming-soon-stamp" aria-hidden="true">COMING SOON</span>
       </a>
     </div>
   </main>
 
-  <footer id="site-footer" class="site-footer"></footer>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-info">
+      <p class="footer-disclaimer">
+        ※当サイトは個人ファンによる非公式応援サイトであり、ご本人様、及び紹介された店舗・施設とは一切関係ありません。このサイトについてご本人様及び関係各所への直接のお問い合わせはご遠慮ください。</br>
+        ※掲載スポットの営業時間や最新情報は各公式情報をご確認のうえ、現地マナーを守ってお楽しみください。
+      </p>
+    </div>
+  </div>
+</footer>
 
-  <script type="module">
-    import { renderSnsStrip, renderFooter } from "./assets/main.js";
-    renderSnsStrip("sns-strip");
-    renderFooter();
-  </script>
 </body>
 </html>
