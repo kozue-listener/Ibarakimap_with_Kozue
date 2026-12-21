@@ -1,3 +1,23 @@
+
+function switchPage(pageName) {
+  document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
+  const target = document.getElementById("page-" + pageName);
+  if (target) target.classList.add("active");
+
+  // すべてのナビボタンから is-active を外す
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.remove("is-active");
+  });
+
+  // 選択されたページのナビボタンに is-active を付ける
+  const activeNav = document.getElementById("nav-" + pageName);
+  if (activeNav) {
+    activeNav.classList.add("is-active");
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 // 4つのSNSリンクを一元管理（必要に応じてURLを差し替え）
 export const SNS_LINKS = {
   tiktok: "https://www.tiktok.com/",
@@ -21,14 +41,4 @@ export function renderSnsStrip(targetId) {
       <span>${item.label}</span>
     </a>
   `).join("");
-}
-
-
-export function renderFooter() {
-  const footer = document.getElementById("site-footer");
-  if (!footer) return;
-  footer.innerHTML = `
-    <p>本サイトは「梢＠こずえって読みます」さんの非公式ファンサイトです。</p>
-    <p>掲載内容の転載・修正依頼等は各SNSのDMまでお知らせください。</p>
-  `;
 }
