@@ -239,6 +239,9 @@ body {
     display:inline-block;
     margin-bottom:0.1rem;
   }
+  .sp-only{
+    display:inline;
+  }
 }
 
 .sns-strip {
