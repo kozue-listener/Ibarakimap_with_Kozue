@@ -209,7 +209,7 @@ body {
 }
 
 .sp-only {
-  display: inline;
+  display: none;
 }
 .hero-lead{
   font-size:1.5em;
