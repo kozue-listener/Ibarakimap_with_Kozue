@@ -124,7 +124,7 @@
       padding: 0 7px;
       border-radius: 6px;
       background-color: #000000;
-      color: #ffffff;
+      color: #ffffff !important;
       font-size: 12px;
       font-weight: 700;
       line-height: 1;
@@ -132,6 +132,9 @@
       white-space: nowrap;
       text-decoration: none;
       transition: opacity 0.15s ease, transform 0.15s ease;
+      -webkit-font-smoothing: antialiased;
+　　  -moz-osx-font-smoothing: grayscale;
+  　　text-rendering: geometricPrecision;
     }
 
     .sns-text-btn:hover {
@@ -172,7 +175,7 @@
     // =========================================================
 
     // デバッグ用バージョン表記（コード更新時に手動で書き換える）
-    const APP_VERSION = "v1.5.2";
+    const APP_VERSION = "v1.5.3";
 
     // 同一地点とみなす緯度・経度の丸め桁数（6桁≒10cm, 5桁≒1m）
     const COORD_PRECISION = 6;
