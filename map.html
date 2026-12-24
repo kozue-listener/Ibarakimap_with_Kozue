@@ -115,6 +115,33 @@
       border-radius: 6px;
     }
 
+    /* TikTok用テキストボタン（黒背景・白文字・文字間詰め） */
+    .sns-text-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background-color: #000000;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .sns-text-btn:hover {
+      opacity: 0.88;
+    }
+
+    .sns-text-btn:active {
+      transform: scale(0.96);
+    }
+
     /* 右上ステータス表示 */
     .status-badge {
       position: fixed;
@@ -145,7 +172,7 @@
     // =========================================================
 
     // デバッグ用バージョン表記（コード更新時に手動で書き換える）
-    const APP_VERSION = "v1.5.1";
+    const APP_VERSION = "v1.5.2";
 
     // 同一地点とみなす緯度・経度の丸め桁数（6桁≒10cm, 5桁≒1m）
     const COORD_PRECISION = 6;
@@ -174,9 +201,8 @@
       }
     };
 
-    // ポップアップ内のリンク画像パス
+    // ポップアップ内のリンク画像パス（TikTokはテキストボタン化）
     const SNS_BUTTON_IMAGES = {
-      tiktok: "./icons/icon_tiktok.png",
       youtube: "./icons/icon_youtube.png",
       instagram: "./icons/icon_instagram.png",
       map: "./icons/icon_map.png"
@@ -373,10 +399,18 @@
       `;
     }
 
+    function createTikTokTextButtonHtml(url) {
+      const safeUrl = sanitizeUrl(url);
+      if (!safeUrl) return "";
+      return `
+        <a class="sns-text-btn" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" aria-label="TikTokで見る">TikTok</a>
+      `;
+    }
+
     function buildEntryHtml(spot) {
       // TikTok → YouTube → Instagram → Googleマップ の順で表示
       const snsButtonsHtml = [
-        createSnsButtonHtml(spot.tiktok, SNS_BUTTON_IMAGES.tiktok, "TikTokで見る"),
+        createTikTokTextButtonHtml(spot.tiktok),
         createSnsButtonHtml(spot.youtube, SNS_BUTTON_IMAGES.youtube, "YouTubeで見る"),
         createSnsButtonHtml(spot.instagram, SNS_BUTTON_IMAGES.instagram, "Instagramで見る"),
         createSnsButtonHtml(spot.mapUrl, SNS_BUTTON_IMAGES.map, "Googleマップで見る")
