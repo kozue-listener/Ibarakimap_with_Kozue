@@ -2,7 +2,7 @@
 // 設定エリア
 // =========================================
 const CONFIG = {
-  APP_VERSION: '1.1.1',
+  APP_VERSION: '1.1.2',
   GEOJSON_PATH: 'assets/ibaraki.geojson', // assets直下のGeoJSON
   CSV_URL: 'https://docs.google.com/spreadsheets/d/e/XXXXXXX/pub?output=csv', // 公開したCSV URL
   PROP_NAME: 'N03_004', // GeoJSON内の「市区町村名」が入っているプロパティ名
@@ -186,6 +186,7 @@ loadSpreadsheetData().then(() => {
   loadGeoJsonMap();
 });
 
+// 1. map が作られた「後」に置く（ファイル先頭でなくてもOK）
 const labeledCodes = new Set();
 
 function addMunicipalityLabel(layer, props) {
@@ -193,9 +194,8 @@ function addMunicipalityLabel(layer, props) {
   const name = props.N03_004;
   if (!code || !name || labeledCodes.has(code)) return;
 
-  // 分割片の重心付近に1つだけ配置（必要に応じて代表座標へ差し替え）
-  const center = layer.getBounds().getCenter();
   labeledCodes.add(code);
+  const center = layer.getBounds().getCenter();
 
   L.marker(center, {
     interactive: false,
@@ -207,41 +207,20 @@ function addMunicipalityLabel(layer, props) {
   }).addTo(map);
 }
 
+// 2. 県外境界レイヤー（既存の茨城県レイヤーより下層にするなら pane を作成）
 map.createPane('neighborPane');
 map.getPane('neighborPane').style.zIndex = 350;
 
-map.createPane('ibarakiPane');
-map.getPane('ibarakiPane').style.zIndex = 400;
-
-// 1. 県外（海岸線・県境のみ）
 fetch('./data/neighbors_boundary.geojson')
-  .then(r => r.json())
-  .then(geojson => {
+  .then((r) => r.json())
+  .then((geojson) => {
     L.geoJSON(geojson, {
       pane: 'neighborPane',
-      style: {
-        color: '#6b7280',
-        weight: 1.2,
-        opacity: 0.75,
-        fill: false
-      }
+      style: { color: '#6b7280', weight: 1.2, opacity: 0.75, fill: false }
     }).addTo(map);
   });
 
-// 2. 茨城県（本体＋重複排除ラベル）
-fetch('./data/ibaraki.geojson')
-  .then(r => r.json())
-  .then(geojson => {
-    L.geoJSON(geojson, {
-      pane: 'ibarakiPane',
-      style: {
-        color: '#b91c1c',
-        weight: 1.5,
-        fillColor: '#fca5a5',
-        fillOpacity: 0.15
-      },
-      onEachFeature: (feature, layer) => {
-        addMunicipalityLabel(layer, feature.properties || {});
-      }
-    }).addTo(map);
-  });
+// 3. 既存の茨城県 GeoJSON 描画処理の「中」から呼ぶ
+// onEachFeature: (feature, layer) => {
+//   addMunicipalityLabel(layer, feature.properties || {});
+// }
