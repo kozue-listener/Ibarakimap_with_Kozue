@@ -2,7 +2,7 @@
 // 設定エリア
 // =========================================
 const CONFIG = {
-  APP_VERSION: '1.1.0',
+  APP_VERSION: '1.1.1',
   GEOJSON_PATH: 'assets/ibaraki.geojson', // assets直下のGeoJSON
   CSV_URL: 'https://docs.google.com/spreadsheets/d/e/XXXXXXX/pub?output=csv', // 公開したCSV URL
   PROP_NAME: 'N03_004', // GeoJSON内の「市区町村名」が入っているプロパティ名
