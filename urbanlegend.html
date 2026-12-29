@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>茨城県 市区町村別 都市伝説動画マップ</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- カスタムCSS -->
+  <link rel="stylesheet" href="assets/urbanlefend-style.css">
+</head>
+<body>
+
+  <header class="page-header">
+    <h1>茨城県 都市伝説マップ</h1>
+    <p class="version-info">ver <span id="app-version"></span></p>
+  </header>
+
+  <main>
+    <!-- 地図を表示するエリア -->
+    <div id="map"></div>
+  </main>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- PapaParse JS -->
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+  <!-- カスタムJS -->
+  <script src="assets/map-app.js"></script>
+</body>
+</html>
