@@ -185,3 +185,63 @@ function loadGeoJsonMap() {
 loadSpreadsheetData().then(() => {
   loadGeoJsonMap();
 });
+
+const labeledCodes = new Set();
+
+function addMunicipalityLabel(layer, props) {
+  const code = props.N03_007 || props.N03_004;
+  const name = props.N03_004;
+  if (!code || !name || labeledCodes.has(code)) return;
+
+  // 分割片の重心付近に1つだけ配置（必要に応じて代表座標へ差し替え）
+  const center = layer.getBounds().getCenter();
+  labeledCodes.add(code);
+
+  L.marker(center, {
+    interactive: false,
+    icon: L.divIcon({
+      className: 'muni-label',
+      html: `<span>${name}</span>`,
+      iconSize: null
+    })
+  }).addTo(map);
+}
+
+map.createPane('neighborPane');
+map.getPane('neighborPane').style.zIndex = 350;
+
+map.createPane('ibarakiPane');
+map.getPane('ibarakiPane').style.zIndex = 400;
+
+// 1. 県外（海岸線・県境のみ）
+fetch('./data/neighbors_boundary.geojson')
+  .then(r => r.json())
+  .then(geojson => {
+    L.geoJSON(geojson, {
+      pane: 'neighborPane',
+      style: {
+        color: '#6b7280',
+        weight: 1.2,
+        opacity: 0.75,
+        fill: false
+      }
+    }).addTo(map);
+  });
+
+// 2. 茨城県（本体＋重複排除ラベル）
+fetch('./data/ibaraki.geojson')
+  .then(r => r.json())
+  .then(geojson => {
+    L.geoJSON(geojson, {
+      pane: 'ibarakiPane',
+      style: {
+        color: '#b91c1c',
+        weight: 1.5,
+        fillColor: '#fca5a5',
+        fillOpacity: 0.15
+      },
+      onEachFeature: (feature, layer) => {
+        addMunicipalityLabel(layer, feature.properties || {});
+      }
+    }).addTo(map);
+  });
